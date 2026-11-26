@@ -1,0 +1,214 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[ngerman]{babel}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\geometry{left=22mm,right=22mm,top=22mm,bottom=20mm}
+\definecolor{accent}{HTML}{E85D04}
+\definecolor{soft}{HTML}{F3F3F3}
+\setmainfont{TeX Gyre Heros}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{DejaVu Sans Mono}[Scale=.84]
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\pagestyle{myheadings}
+\markright{4BHITS / Virtual Engineering / HTL Salzburg}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{soft},frame=single,
+  rulecolor=\color{soft},breaklines=true,columns=fullflexible}
+\newcommand{\pagehead}[2]{%
+  {\color{accent}\bfseries SKRIPTUM / #1}\par
+  \vspace{4mm}{\LARGE\bfseries #2}\par\vspace{2mm}\hrule\vspace{5mm}}
+\newcommand{\important}[1]{%
+  \colorbox{soft}{\parbox{.94\linewidth}{\textbf{Merksatz:} #1}}}
+
+\begin{document}
+
+\pagehead{01}{LaTeX in VS Code}
+\textbf{Projekt einrichten und ein PDF erzeugen}
+
+\section*{Welche Aufgabe hat welches Werkzeug?}
+LaTeX ist ein Textsatzsystem. Du beschreibst die Struktur mit Befehlen wie
+\verb|\section{...}|. LuaLaTeX verarbeitet den Quelltext und erzeugt das PDF.
+VS Code ist der Editor; LaTeX Workshop startet den Build. \texttt{biblatex}
+stellt Befehle für Zitate und das Quellenverzeichnis bereit. Biber verarbeitet
+die bibliografischen Daten aus \texttt{quellen.bib}.
+
+\section*{Einmalig einrichten}
+Installiere unter Windows MiKTeX oder TeX Live und in VS Code die Erweiterung
+LaTeX Workshop. Prüfe danach im VS-Code-Terminal:
+\begin{lstlisting}
+lualatex --version
+biber --version
+\end{lstlisting}
+
+\section*{Projekt öffnen und bauen}
+Öffne den entpackten Projektordner und darin \texttt{main.tex}. Wähle
+\emph{LaTeX Workshop: Build with recipe} und dann
+\emph{LuaLaTeX -> Biber -> LuaLaTeX x 2}. Alternativ im Terminal:
+\begin{lstlisting}
+lualatex -halt-on-error main.tex
+biber main
+lualatex -halt-on-error main.tex
+lualatex -halt-on-error main.tex
+\end{lstlisting}
+Der erste Lauf erstellt die Steuerdatei für Biber. Die weiteren Läufe
+aktualisieren Quellen und Verweise.
+
+\newpage
+\pagehead{02}{Text und Quellen}
+\textbf{Absätze schreiben und Aussagen nachvollziehbar belegen}
+
+\section*{Ein Dokument gliedern}
+Eine Leerzeile beginnt einen neuen Absatz.
+\begin{lstlisting}
+\section{Technische Einordnung}
+Hier steht dein erster Absatz.
+
+Hier beginnt ein neuer Absatz.
+\end{lstlisting}
+
+\section*{Eine Onlinequelle erfassen}
+Jeder Eintrag in \texttt{quellen.bib} hat einen eindeutigen Schlüssel.
+Erfasse Organisation oder Autor:in, Titel, Datum, URL und Zugriffsdatum.
+\begin{lstlisting}
+@online{meta2026keynote,
+  author  = {{Meta}},
+  title   = {Meta Connect 2026 Keynote},
+  date    = {2026-09-23},
+  url     = {https://www.youtube.com/watch?v=SdKFDIAGF24},
+  urldate = {2026-11-26}
+}
+\end{lstlisting}
+
+\section*{Den Beleg direkt an die Aussage setzen}
+\begin{lstlisting}
+Meta zeigt ... \parencite[ab 01:24]{meta2026keynote}.
+
+% Am Ende des Dokumentteils:
+\printbibliography[title={Quellenverzeichnis}]
+\end{lstlisting}
+Der Zeitstempel macht die verwendete Stelle wiederauffindbar.
+
+\newpage
+\pagehead{03}{Video und Fachtext}
+\textbf{Eine Videostelle wiederauffindbar machen und technisch einordnen}
+
+\section*{QR-Code und klickbaren Link einfügen}
+\begin{lstlisting}
+\qrcode[height=2.5cm]{https://youtu.be/SdKFDIAGF24}
+\href{https://youtu.be/SdKFDIAGF24}{Video oeffnen}
+\end{lstlisting}
+Teste Link und QR-Code im fertigen PDF. Trage das Video zusätzlich in die
+\texttt{quellen.bib} ein.
+
+\section*{Von der Recherche zum Fachtext}
+\textbf{Beobachtung:} Beschreibe, was du an der angegebenen Stelle tatsächlich
+siehst oder hörst. Unterscheide zwischen gezeigter Funktion, Ankündigung und
+Ausblick.
+
+\textbf{Vergleich:} Vergleiche ein konkretes Merkmal mit einer früheren Version
+oder einer bestehenden Lösung und belege beide Befunde.
+
+\textbf{Einordnung:} Erkläre, was technisch neu ist, was bereits möglich war
+und welche Frage offenbleibt. Kennzeichne eigene Einschätzungen.
+
+\section*{Prüfung vor der Abgabe}
+Lässt sich das aktuelle PDF erzeugen? Stehen Belege bei den passenden Aussagen?
+Sind alle zitierten Einträge im Quellenverzeichnis? Funktionieren Link und
+QR-Code? Ist die relevante Videostelle angegeben?
+
+\newpage
+\pagehead{04}{LaTeX unter Linux}
+\textbf{TeX Live installieren und das Beispielprojekt bauen}
+
+\section*{1. TeX Live und Biber installieren}
+Für Debian oder Ubuntu:
+\begin{lstlisting}
+sudo apt update
+sudo apt install texlive-luatex texlive-lang-german \
+  texlive-bibtex-extra texlive-latex-extra biber
+\end{lstlisting}
+
+\section*{2. Installation prüfen}
+Starte VS Code neu und prüfe \texttt{lualatex --version} sowie
+\texttt{biber --version}.
+
+\section*{3. Projekt bauen}
+Installiere LaTeX Workshop, öffne \texttt{main.tex} und verwende das
+mitgelieferte Rezept. Es ruft LuaLaTeX und Biber direkt auf und benötigt daher
+kein \texttt{latexmk} und keine zusätzliche Perl-Installation.
+
+\newpage
+\pagehead{05}{Abbildungen und Verweise}
+\textbf{Eine eigene Ablaufgrafik zur Keynote-Szene einbinden}
+
+\section*{Die Szene als Ablauf darstellen}
+Wähle eine kurze Szene, in der eine Handlung und ihre Folge zu sehen oder zu
+hören sind. Zeichne die erkennbaren Schritte als beschriftete Kästen und
+verbinde sie mit Pfeilen. Beschreibe im Text, was in der Szene passiert.
+Belege deine Beobachtung mit der Videoquelle und der genauen Zeitmarke.
+
+\section*{Grafik einbinden}
+Exportiere deine Grafik als PDF oder PNG. Verwende beim Einbinden den
+tatsächlichen Dateinamen. Der folgende Code verwendet als Pfad
+\texttt{abbildungen/keynote-ablauf.pdf}.
+\begin{lstlisting}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.8\linewidth]
+    {abbildungen/keynote-ablauf.pdf}
+  \caption{Ablauf der gezeigten Funktion. Eigene Darstellung.}
+  \label{fig:keynote}
+\end{figure}
+\end{lstlisting}
+
+Setze \verb|\label{fig:keynote}| direkt nach \verb|\caption|. Mit
+\verb|Abbildung~\ref{fig:keynote}| verweist du im Text auf die automatisch
+nummerierte Abbildung. Mit
+\verb|\parencite[ab HH:MM:SS]{meta2026keynote}| belegst du die Szene.
+Ersetze \texttt{HH:MM:SS} durch die tatsächliche Zeitmarke. Die vollständige
+Videoquelle steht in \texttt{quellen.bib}.
+
+\newpage
+\pagehead{06}{Tabellen und PDF-Prüfung}
+\textbf{Einen belegten Vergleich setzen und die Abgabe kontrollieren}
+
+\section*{Einen Vergleich als Tabelle schreiben}
+\begin{lstlisting}
+\begin{table}[htbp]
+  \centering
+  \caption{Vergleich des gewaehlten Merkmals}
+  \label{tab:vergleich}
+  \begin{tabular}{@{}p{.19\linewidth}p{.32\linewidth}p{.34\linewidth}@{}}
+    \toprule
+    Merkmal & Frueherer Stand & Stand auf der Keynote \\
+    \midrule
+    Merkmal A & Befund mit Beleg & Befund mit Beleg \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\end{lstlisting}
+Verweise mit \verb|Tabelle~\ref{tab:vergleich}| auf die Tabelle und erkläre
+den erkennbaren Unterschied im Fließtext.
+
+\section*{Typische Fehler beim Build}
+Fehlende Literatur: Prüfe den Schlüssel in der \texttt{.bib}-Datei und führe
+das vollständige Rezept aus. Fragezeichen beim Verweis: Baue erneut. Bild
+fehlt: Prüfe Pfad, Dateiendung und Großschreibung. Lies bei einem Buildfehler
+immer zuerst die erste Fehlermeldung und die zugehörige Zeile.
+
+\section*{Abgabe prüfen}
+Öffne das frisch erzeugte PDF. Prüfe Titel, Abbildungs- und
+Tabellenbeschriftung, Quellenverzeichnis, Videolink und QR-Code. Pushe PDF,
+\texttt{.tex}-Dateien, \texttt{quellen.bib} und die verwendete Abbildung in
+dein Arbeitsrepository.
+
+\end{document}
